@@ -1,291 +1,207 @@
-<p align="center">
-  <img src="claude_animation.gif" alt="AI Job Search Assistant" width="200">
-</p>
-
 # AI Job Search
 
-An AI-powered job application framework built on [Claude Code](https://claude.com/claude-code). Fork it, fill in your profile, and let Claude evaluate job postings, tailor your CV, write cover letters, and prepare you for interviews.
+Asistente de búsqueda de empleo impulsado por IA, construido sobre [OpenCode](https://opencode.ai). Fork, completa tu perfil y deja que OpenCode evalúe ofertas, adapte tu CV, escriba cartas de presentación y te prepare para entrevistas.
 
-> Note: This is an independent open-source project and is not affiliated with, endorsed by, sponsored by, or maintained by Anthropic. Anthropic and Claude Code are referenced only to describe the toolchain this workflow uses.
+> Basado en el proyecto original de [Mads Lorentzen](https://github.com/MadsLorentzen/ai-job-search), adaptado para usar OpenCode en lugar de Claude Code.
 
-<p align="center">
-  <a href="https://ko-fi.com/madslorentzen">
-    <img src="https://storage.ko-fi.com/cdn/kofi3.png?v=6" alt="Buy me a coffee at ko-fi.com" height="40">
-  </a>
-</p>
+## Qué es esto
 
-## What this is
-
-A structured workflow that turns Claude Code into a full-stack job application assistant. The core workflow (self-profiling, fit evaluation, and the drafter-reviewer application pipeline) is **language- and country-agnostic**. The job portal search skills are built for the Danish market (Jobindex, Jobnet, Akademikernes Jobbank, etc.), but the pattern is designed to be swapped for your local job boards.
+Un flujo de trabajo estructurado que convierte OpenCode en un asistente integral de búsqueda de empleo. El workflow central (auto-profiling, evaluación de fit, y el pipeline drafter-reviewer) es **agnóstico en idioma y país**. Las herramientas de búsqueda de empleo están configuradas para el mercado español (LinkedIn), pero el patrón está diseñado para adaptarse a tu portal de empleo local.
 
 ```
 /setup          /scrape              /apply <url>
   |                |                     |
   v                v                     v
-Fill in        Search job           Evaluate fit
-your profile   portals              Score & recommend
+Completa       Busca ofertas        Evalúa fit
+tu perfil      en portales          Score & recomienda
   |                |                     |
   v                v                     v
-Profile        Present matches      Draft CV + Cover Letter
-files ready    with fit ratings     (LaTeX, tailored)
+Archivos       Presenta matches    Redacta CV + Cover Letter
+listos         con fit ratings     (LaTeX, adaptados)
                    |                     |
                    v                     v
-               Pick a match         Reviewer agent critiques
-               -> /apply            -> Revise -> Final output
+               Elige un match       Agente revisor critica
+               -> /apply            -> Revise -> Output final
 ```
 
-The framework encodes career guidance best practices, including structured evaluation criteria, forward-looking cover letter framing, and optional salary benchmarking.
+## Requisitos previos
 
-## Prerequisites
+- [OpenCode](https://opencode.ai) (CLI)
+- [Bun](https://bun.sh) (para las herramientas de búsqueda de empleo)
+- Distribución LaTeX con `lualatex` y `xelatex`: [MiKTeX](https://miktex.org/) (Windows) o [TeX Live](https://tug.org/texlive/) (macOS/Linux). El CV se compila con `lualatex` y la cover letter con `xelatex` (cover.cls requiere fontspec).
+- Opcional: `pdftotext` de [poppler](https://poppler.freedesktop.org/) para verificación ATS del CV compilado.
 
-- [Claude Code](https://claude.com/claude-code) (CLI)
-- Python 3.10+
-- [Bun](https://bun.sh) (for Danish job search CLI tools)
-- LaTeX distribution with `lualatex` and `xelatex`: [TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/). The CV compiles with `lualatex` (pdflatex often fails on modern MiKTeX installs with `fontawesome5` font-expansion errors); the cover letter compiles with `xelatex` because `cover.cls` requires `fontspec`.
-- Optional: `pdftotext` from [poppler](https://poppler.freedesktop.org/) (macOS: `brew install poppler`, Debian/Ubuntu: `apt install poppler-utils`, Windows: `choco install poppler`) — used by `/apply`'s ATS parseability check on the compiled CV. If missing, the check degrades gracefully to a visual keyword review.
+## Inicio rápido
 
-## Quick start
-
-### 1. Fork and clone
+### 1. Clonar y configurar
 
 ```bash
-gh repo fork MadsLorentzen/ai-job-search --clone
+git clone https://github.com/KaiAnGi/ai-job-search.git
 cd ai-job-search
 ```
 
-### 2. Install job search tools
+### 2. Instalar dependencias de búsqueda de empleo
 
 ```bash
-cd .agents/skills/jobbank-search/cli && bun install && cd ../../../..
-cd .agents/skills/jobdanmark-search/cli && bun install && cd ../../../..
-cd .agents/skills/jobindex-search/cli && bun install && cd ../../../..
-cd .agents/skills/jobnet-search/cli && bun install && cd ../../../..
 cd .agents/skills/linkedin-search/cli && bun install && cd ../../../..
 ```
 
-For `linkedin-search` the install is optional: it has zero runtime dependencies and runs with plain `bun`; `bun install` only pulls TypeScript dev types.
+### 3. Configurar tu perfil
 
-### 3. Set up your profile
+Abre OpenCode en el repositorio y solicita el workflow de setup:
 
-```bash
-claude
-# Then inside Claude Code:
-/setup
+```
+setup
 ```
 
-`/setup` offers three paths: read your `documents/` folder if you have one populated (CV PDF, LinkedIn export, diplomas, reference letters, past applications), import a single CV pasted in chat, or walk through an interview. It auto-detects what you have and asks. Documents-folder mode is idempotent and safe to re-run as you add more material; see `documents/README.md` for the layout.
+El asistente te guiará para completar tu perfil en `AGENTS.md` y los archivos de skills en `.claude/skills/job-application-assistant/`.
 
-### 4. Search for jobs
+### 4. Buscar empleo
 
-```bash
-/scrape
+```
+scrape
 ```
 
-This searches multiple job portals for positions matching your profile, deduplicates results, and presents them sorted by fit. Pick a match to run `/apply` on it directly — or, when a scrape returns more jobs than you want to eyeball, run `/rank` to batch-score them all against the fit framework and get a ranked shortlist first.
+Busca ofertas en portales de empleo que coincidan con tu perfil, elimina duplicados y las presenta ordenadas por fit.
 
-### 5. Apply to a job
+### 5. Aplicar a una oferta
 
-```bash
-/apply https://jobindex.dk/job/1234567
+```
+apply <url del posting>
 ```
 
-If the URL can't be fetched (some job portals block automated access), you can paste the job description directly instead:
+O pega la descripción del puesto directamente:
 
-```bash
-/apply <paste the full job description here>
+```
+apply [pega aquí la descripción del puesto]
 ```
 
-This runs the full workflow: evaluate fit, draft CV + cover letter, review with a second agent, revise, and present the final output.
+Ejecuta el workflow completo: evalúa fit, redacta CV + cover letter, revisa con un agente secundario, corrige, compila PDFs y presenta el output final.
 
-## Other commands
+## Otros comandos
 
-`/setup`, `/scrape`, and `/apply` form the core workflow. Six more commands extend it once your profile is in place:
+- **`rank`** - Evalúa en lote todas las ofertas scrapeadas contra el framework de fit y devuelve un shortlist rankeado.
+- **`outcome`** - Registra qué pasó con una aplicación (entrevistas, ofertas, rechazos).
+- **`expand`** - Descubre competencias ocultas en tus documentos y presencia online.
+- **`upskill`** - Analiza gaps de skill y genera un plan de aprendizaje con recursos.
+- **`add-portal`** - Genera una skill de búsqueda para tu portal de empleo local.
+- **`add-template`** - Registra un template LaTeX personalizado para CV o cover letter.
+- **`reset`** - Reinicia datos del perfil o carpeta de documentos.
 
-- **`/outcome`** records what happened to an application - interview stages, offers, rejections, silence. It archives the submitted CV, cover letter, and posting text into `documents/applications/<company>_<role>/`, keeps `outcome.md` in the format `/setup` Path A parses, and updates the tracker. Once a few applications resolve, it points you back to `/setup` to calibrate the fit framework from what actually got interviews.
-- **`/rank`** bridges `/scrape` and `/apply`: it batch-scores all newly scraped postings against the fit framework (parallel agents fetch each posting and score the five evaluation dimensions) and returns a ranked shortlist with honest per-job strengths and gaps. Deal-breakers veto, deadlines get urgency flags, dead postings get marked expired. Pick a number and it hands off to the full `/apply` workflow.
-- **`/expand`** enriches your profile by scanning public sources you've already linked in it (GitHub repos, portfolio site, Kaggle, Google Scholar) and looking up syllabi for named courses and certifications. Discovered competencies are added to your profile with a source tag. Useful right after `/setup` to surface skills that documents alone don't make explicit.
-- **`/upskill`** analyzes the gap between your profile and your tracked job postings (or a single posting via `/upskill <URL>`). Produces a prioritized heatmap of skill gaps and a learning plan with web-searched study resources and time estimates. Useful for career planning between applications.
-- **`/add-template`** registers your own LaTeX CV or cover letter template in place of the stock ones. It captures the template's instructions (compile engine, fonts, style rules, page limit), runs a mandatory test compile, and wires the template into `/apply`. See [LaTeX templates](#latex-templates) below.
-- **`/add-portal`** generates a job-portal search skill for a job board in your market. It investigates the portal (search URL pattern, result structure, access rules), scaffolds the CLI skill from the same structure as the shipped ones, and test-runs a live query before registering. See [Job search tools](#job-search-tools) below.
-
-`/reset` is also available, see [Starting over](#starting-over) below.
-
-## File structure
+## Estructura del proyecto
 
 ```
 ai-job-search/
-├── CLAUDE.md                          # Main candidate profile + workflow rules
+├── AGENTS.md                           # Perfil del candidato + reglas del workflow
+├── opencode.json                       # Configuración de OpenCode
 ├── .claude/
-│   ├── commands/
-│   │   ├── apply.md                   # /apply workflow (drafter-reviewer)
-│   │   ├── setup.md                   # /setup onboarding (documents folder, CV import, or interview)
-│   │   ├── expand.md                  # /expand competency enrichment from documents and online presence
-│   │   ├── add-template.md            # /add-template register custom LaTeX templates
-│   │   ├── add-portal.md              # /add-portal generate a job-portal search skill for your market
-│   │   ├── rank.md                    # /rank triage scraped jobs into a ranked shortlist
-│   │   ├── outcome.md                 # /outcome record application results, archive materials
-│   │   └── reset.md                   # /reset wipe profile data or documents folder
+│   ├── commands/                       # Definiciones de comandos
+│   │   ├── apply.md                    # Workflow /apply
+│   │   ├── setup.md                    # Onboarding /setup
+│   │   └── ...
 │   ├── skills/
-│   │   ├── job-application-assistant/  # Core application skill
-│   │   │   ├── SKILL.md               # Skill definition
-│   │   │   ├── 01-candidate-profile.md # Your education, experience, skills
-│   │   │   ├── 02-behavioral-profile.md# PI/DISC/personality assessment
-│   │   │   ├── 03-writing-style.md    # Tone, structure, do's and don'ts
-│   │   │   ├── 04-job-evaluation.md   # Scoring framework for job fit
-│   │   │   ├── 05-cv-templates.md     # LaTeX CV structure + tailoring rules
-│   │   │   ├── 06-cover-letter-templates.md # LaTeX cover letter templates
-│   │   │   └── 07-interview-prep.md   # STAR examples + interview framework
-│   │   ├── job-scraper/               # Job search orchestration
-│   │   └── upskill/                   # /upskill skill gap analysis and learning plan
-│   └── settings.json                  # Claude Code permissions (shared, scoped)
-├── .agents/skills/                    # Job portal CLI tools
-│   ├── jobbank-search/                # Akademikernes Jobbank (Denmark)
-│   ├── jobdanmark-search/             # Jobdanmark.dk (Denmark)
-│   ├── jobindex-search/               # Jobindex.dk (Denmark)
-│   ├── jobnet-search/                 # Jobnet.dk (Denmark, government portal)
-│   └── linkedin-search/               # LinkedIn public job listings (country-agnostic)
+│   │   ├── job-application-assistant/  # Skill principal de aplicación
+│   │   │   ├── SKILL.md
+│   │   │   ├── 01-candidate-profile.md
+│   │   │   ├── 02-behavioral-profile.md
+│   │   │   ├── 03-writing-style.md
+│   │   │   ├── 04-job-evaluation.md
+│   │   │   ├── 05-cv-templates.md
+│   │   │   ├── 06-cover-letter-templates.md
+│   │   │   └── 07-interview-prep.md
+│   │   └── upskill/
+│   └── settings.json
+├── .opencode/
+│   └── skills/                         # Skills de OpenCode (workflows)
+│       ├── apply.skill.md
+│       ├── setup.skill.md
+│       ├── rank.skill.md
+│       └── ...
+├── .agents/skills/                     # CLI tools de búsqueda de empleo
+│   └── linkedin-search/                # Búsqueda en LinkedIn (agnóstico de país)
 ├── cv/
-│   └── main_example.tex               # moderncv LaTeX template
+│   └── main_example.tex               # Template LaTeX CV (moderncv)
 ├── cover_letters/
-│   ├── cover.cls                      # Custom cover letter LaTeX class
-│   └── OpenFonts/                     # Lato + Raleway fonts
-├── templates/                         # Custom templates registered via /add-template
-│   └── README.md                      # Folder layout instructions
-├── documents/                         # Career source materials for /setup Path A and /expand
-│   ├── README.md                      # Folder layout instructions
-│   ├── cv/                            # Master CV (PDF or .tex)
-│   ├── linkedin/                      # LinkedIn profile export (PDF)
-│   ├── diplomas/                      # Degree certificates and transcripts
-│   ├── references/                    # Reference letters
-│   └── applications/                  # Past application records (<company>_<role>/)
-├── salary_lookup.py                   # Salary benchmarking tool (BYO data)
-├── tools/
-│   ├── convert_salary_excel.py        # Convert salary Excel to JSON
-│   └── README_SALARY_TOOL.md          # Salary tool setup instructions
-├── job_scraper/                       # Scraper state (seen jobs, results)
-├── upskill/                           # /upskill report output (markdown reports per run)
-├── job_search_tracker.csv             # Application tracking spreadsheet
-└── SETUP.md                           # Detailed setup guide
+│   ├── cover.cls                       # Clase LaTeX para cover letters
+│   └── OpenFonts/                      # Fuentes Lato + Raleway
+├── documents/                          # Materiales fuente para /setup
+├── job_scraper/                        # Estado del scraper
+├── job_search_tracker.csv              # Tracker de aplicaciones
+└── salary_lookup.py                    # Benchmarking salarial (opcional)
 ```
 
-## How `/apply` works
+## Cómo funciona `/apply`
 
-The `/apply` command runs a **drafter-reviewer workflow** with mandatory PDF compilation:
+El comando `/apply` ejecuta un **workflow drafter-reviewer** con compilación obligatoria de PDFs:
 
-1. **Parse** the job posting (URL or text)
-2. **Evaluate fit** against your profile (skills, experience, culture, location, career alignment)
-3. **Draft** a tailored CV and cover letter in LaTeX
-4. **Spawn a reviewer agent** that researches the company and critiques the drafts
-5. **Revise** based on the reviewer's feedback
-6. **Compile and inspect** both PDFs: lualatex for the CV, xelatex for the cover letter. Claude reads the rendered pages and iterates on the LaTeX until the CV is exactly 2 pages with no orphaned entry titles, and the cover letter is exactly 1 page with the signature visible and fonts consistent.
-7. **ATS-check the CV**: extract the PDF's text layer (`pdftotext`, optional dependency) and verify it the way an ATS parser sees it — contact details present as literal text, no garbled glyphs, sane reading order — then score the posting's keyword coverage against the extraction. Keywords the profile genuinely supports get added; genuine gaps stay visible, never stuffed.
-8. **Present** the final output with a verification checklist
+1. **Parsea** el posting (URL o texto)
+2. **Evalúa fit** contra tu perfil (skills, experiencia, cultura, ubicación, alineación de carrera)
+3. **Redacta** CV y cover letter adaptados en LaTeX
+4. **Lanza un agente revisor** que investiga la empresa y critica los borradores
+5. **Revisa** basándose en el feedback del revisor
+6. **Compila e inspecciona** ambos PDFs: lualatex para el CV, xelatex para la cover letter. OpenCode lee las páginas renderizadas y itera sobre el LaTeX hasta que el layout esté limpio.
+7. **Verifica ATS**: extrae la capa de texto del PDF y verifica contactos, orden de lectura y cobertura de keywords.
+8. **Presenta** el output final con un checklist de verificación.
 
-All claims in the CV and cover letter are verified against your actual profile. The system never fabricates skills or experience.
+### Qué hace diferente este workflow
 
-### What makes this workflow different
+- **Loop de verificación de PDF.** Los templates LaTeX producen output que "se ve bien en el .tex" pero rompe en el PDF: títulos de empleo huérfanos, cover letters que se desbordan a página 2, fuentes de bullets que silenciosamente vuelven al body font. `/apply` compila e inspecciona visualmente cada PDF y aplica fixes específicos hasta que el layout esté limpio.
+- **Verificación ATS en la capa de texto.** Un ATS lee el texto embebido del PDF, no la página renderizada. `/apply` extrae la capa de texto y verifica contactos, orden de lectura y cobertura de keywords como las vería un parser.
+- **Corte de CV pesado por relevancia.** Cuando un CV desborda 2 páginas, el workflow no corta mecánicamente de la sección "más antigua". Puntúa cada línea por (a) relevancia para el posting, (b) unicidad en el documento, (c) si la cover letter depende de ella, y corta la línea con menor score primero.
+- **Separación drafter-reviewer.** Un segundo agente de OpenCode, con contexto fresco, investiga la empresa y critica los borradores. Luego el drafter corrige. Esto atrapa keywords perdidas, framing débil y lenguaje genérico que una sola pasada suele dejar.
 
-- **PDF verification loop.** Most LaTeX-resume templates produce "looks fine in the .tex" output that breaks in the PDF: job titles orphan to the next page, cover letters spill onto page 2, bullet fonts silently fall back to the body font. The `/apply` command compiles and visually inspects every PDF and applies targeted fixes (`\needspace`, `\enlargethispage`, font-matching wrappers for list items) until the layout is clean. This runs automatically on every application.
-- **ATS verification on the PDF text layer.** An ATS reads the PDF's embedded text, not the rendered page — and LaTeX can silently produce PDFs whose text extracts as garbage (icon glyphs where the email should be, interleaved lines from multi-column layouts). `/apply` extracts the compiled CV's text layer with `pdftotext` and verifies contact details, reading order, and the posting's keyword coverage against what a parser actually sees. Honesty rule enforced: a keyword the profile doesn't support is acknowledged as a gap, never stuffed in.
-- **Relevance-weighted CV cutting.** When a CV overflows 2 pages, the workflow does not cut mechanically from the "oldest" section. It scores each candidate line by (a) relevance to the target posting, (b) uniqueness in the document, and (c) whether the cover letter depends on it, and cuts the lowest-total-score line first. An older-role bullet that hits posting keywords survives ahead of a recent-role bullet that does not.
-- **Drafter-reviewer separation.** The drafter writes; a second Claude agent, spawned with a fresh context, researches the company and critiques the drafts. The drafter then revises. This catches missed keywords, weak framing, and generic language that a single pass often leaves in.
-- **Token-efficient reviewer dispatch.** The reviewer agent receives drafts inline rather than re-reading them, and the verification checklist runs once at the end of the workflow rather than being duplicated by both agents. Note: the new compile-and-inspect step in Step 5 spends some of those savings on PDF rendering and layout iteration — the workflow trades some end-to-end token cost for a real reduction in broken PDFs reaching the user.
+## Personalización
 
-## Customization
+### Archivos para editar manualmente
 
-### Which files to edit manually
+| Archivo | Qué cambiar |
+|---------|-------------|
+| `AGENTS.md` | Tu perfil completo (nombre, educación, experiencia, skills, metas) |
+| `01-candidate-profile.md` | Versión estructurada de tu CV |
+| `02-behavioral-profile.md` | Tu assessment conductual |
+| `04-job-evaluation.md` | Áreas de match de skills y metas de carrera |
+| `05-cv-templates.md` | Templates de profile statement para diferentes tipos de rol |
+| `07-interview-prep.md` | Tus ejemplos STAR de experiencia real |
 
-If you prefer editing files directly instead of using `/setup`:
+### Templates LaTeX
 
-| File | What to change |
-|------|---------------|
-| `CLAUDE.md` | Your full profile (name, education, experience, skills, goals) |
-| `01-candidate-profile.md` | Structured version of your CV data |
-| `02-behavioral-profile.md` | Your behavioral assessment or self-assessment |
-| `04-job-evaluation.md` | Skill match areas, career goals, motivation filters |
-| `05-cv-templates.md` | Profile statement templates for different role types |
-| `07-interview-prep.md` | Your STAR examples from actual experience |
-| `search-queries.md` | Job search queries for your skills and location |
+El CV usa [moderncv](https://ctan.org/pkg/moderncv) (estilo banking). La cover letter usa un `cover.cls` personalizado con fuentes Lato/Raleway.
 
-### Updating your search queries
+Para usar tu propio template, ejecuta `add-template`. Apunta a tu archivo `.tex` (con sus `.cls`/`.sty` y fuentes). El comando captura las instrucciones del template, ejecuta un test compile y lo activa para `/apply`.
 
-As your priorities evolve, you can reconfigure just the job search without re-running the full profile setup:
+### Herramientas de búsqueda de empleo
 
-```
-/setup --section search
-```
+La herramienta `linkedin-search` funciona para cualquier país. Para mercados locales, ejecuta `add-portal` con la URL de tu portal de empleo: scaffolds una CLI skill con la misma estructura que las incluidas.
 
-This re-runs the search configuration interview: which roles to target, which skills to search for, which locations, and which portals. It also suggests role types you may not have considered based on your profile.
+### Benchmarking salarial
 
-### LaTeX templates
+La herramienta funciona con datos salariales que tú provees. Ver `tools/README_SALARY_TOOL.md` para el formato esperado. Si no tienes datos, el paso se omite.
 
-The CV uses [moderncv](https://ctan.org/pkg/moderncv) (banking style). The cover letter uses a custom `cover.cls` with Lato/Raleway fonts.
-
-To use your own template instead, run:
+### Empezar de cero
 
 ```
-/add-template
+reset profile    # Limpia datos del perfil, preserva reglas del framework
+reset documents  # Elimina archivos de documents/
+reset all        # Ambos
 ```
 
-Point it at your `.tex` file (plus any `.cls`/`.sty` files or bundled fonts). The command interviews you for the template's instructions — compile engine, fonts and where they live, style rules to preserve, hard page limit — stores everything under `templates/`, runs a mandatory test compile, and activates the template so `/apply` drafts from it. Templates are stored with `[PLACEHOLDER]` tokens instead of personal data, so they're safe to commit and share.
+`reset` muestra exactamente qué se eliminará y requiere confirmación.
 
-- `/add-template --list` shows registered templates
-- `/add-template --use <name>` switches between them
-- `/add-template --use default` reverts to the stock moderncv / cover.cls templates
+## Tips para mejores resultados
 
-If you prefer doing it by hand, the manual route still works: update the guidance in `05-cv-templates.md` and `06-cover-letter-templates.md`.
+### La profundidad del perfil importa
 
-### Job search tools
+El factor más importante en la calidad del output es cuánto detalle pones en tu perfil:
 
-The four Danish CLI tools in `.agents/skills/` (Jobbank, Jobdanmark, Jobindex, Jobnet) demonstrate the pattern for building a job-portal integration for a specific market. If you're in a different country, run:
-
-```
-/add-portal
-```
-
-Give it your local job board's URL. The command investigates the portal (search-URL pattern, result-page structure, robots.txt/access rules), scaffolds a CLI skill with the same structure, commands, and output contract as the shipped ones, and test-runs a live query before registering anything. Auth-walled portals are declined, and portals with restrictive terms get a prominent personal-use-only warning in the generated skill. The generated skill is market-specific and lives in your fork; the generator itself is the universal part.
-
-For a **country-agnostic** starting point, the repo also includes **`linkedin-search`** — a job-search skill built on LinkedIn's public, unauthenticated `jobs-guest` endpoints. It is field-agnostic, has **zero runtime dependencies** (runs with just `bun`), and takes the search location as an explicit flag, so it works for any market out of the box (`-l "Berlin, Germany"`, `-l "Mumbai, Maharashtra, India"`, `-l "Remote"`, …). It is intended for **personal use only** — automated access is against LinkedIn's Terms of Service, so keep volume low. See `.agents/skills/linkedin-search/SKILL.md`.
-
-### Salary benchmarking
-
-The salary tool works with any salary data you provide (union statistics, Glassdoor exports, personal research, etc.). See `tools/README_SALARY_TOOL.md` for the expected format and setup. If you don't have salary data, the salary step is simply skipped.
-
-### Starting over
-
-To wipe your profile data and start fresh:
-
-```
-/reset profile    # clears skill files, preserves framework rules
-/reset documents  # deletes files from documents/ folder
-/reset all        # both
-```
-
-`/reset` shows exactly what will be deleted and requires you to type `RESET` to confirm. Nothing is deleted until you do.
-
-## Tips for better results
-
-### Profile depth matters
-
-The single biggest factor in output quality is how much detail you put into your profile. A thin profile produces generic applications; a detailed one enables genuinely tailored results.
-
-- **Role descriptions:** Don't just list job titles. Describe what you actually did in each position: specific projects, tools used, responsibilities, and measurable achievements. The more material you provide, the more precisely the system can reframe your experience for different roles.
-- **Skills in context:** Instead of listing "Python" or "project management," describe how and where you applied them. "Built ML pipelines for customer churn prediction in Python using scikit-learn" gives the system far more to work with than "Python, machine learning."
-- **All onboarding paths work:** Whether you point `/setup` at your `documents/` folder, paste a single CV, or walk through the interview, the principle is the same: richer input produces sharper output.
-
-### Career path discovery
-
-The framework supports two distinct modes of job searching:
-
-- **Explicit targeting:** You know which roles or sectors you want. The system helps refine and prioritize based on fit.
-- **Latent opportunity discovery:** By analyzing your full history (not just job titles, but the actual work you did), the system can surface career paths you haven't considered. Transferable skills that map to unexpected industries, patterns in what you enjoyed or excelled at, or emerging roles that combine your domain expertise with new technology.
-
-To get the most from this, invest time during `/setup` in describing not just your experience, but what energized you, what drained you, and what you'd want more of. This context directly shapes how the system evaluates fit and which roles it surfaces during `/scrape`.
+- **Descripciones de roles:** No solo listes títulos. Describe qué hiciste: proyectos específicos, herramientas usadas, responsabilidades y logros medibles.
+- **Skills en contexto:** En vez de listar "Python", describe cómo y dónde lo aplicaste.
+- **Todos los caminos de onboarding funcionan:** Ya sea que apuntes `/setup` a tu carpeta `documents/`, pegues un CV, o hagas la entrevista, el principio es el mismo: input más rico produce output más preciso.
 
 ## Acknowledgements
 
-- [Mikkel Krogholm](https://github.com/mikkelkrogsholm) ([skills repo](https://github.com/mikkelkrogsholm/skills)) for the job search CLI skills
-- Built with [Claude Code](https://claude.com/claude-code) by [Anthropic](https://anthropic.com)
+- [Mads Lorentzen](https://github.com/MadsLorentzen) - Autor del proyecto original [ai-job-search](https://github.com/MadsLorentzen/ai-job-search)
+- [Mikkel Krogholm](https://github.com/mikkelkrogsholm) - Herramientas CLI de búsqueda de empleo
+- Construido con [OpenCode](https://opencode.ai)
 
 ## License
 

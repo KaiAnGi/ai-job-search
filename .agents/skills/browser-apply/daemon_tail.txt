@@ -1,0 +1,149 @@
+﻿      if (-not (Test-Path $stepsFile)) {
+        $dst = Join-Path $Failed $name
+        if (Test-Path $dst) { $dst = Join-Path $Failed "$name-$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
+        Move-Item -LiteralPath $jobDir.FullName -Destination $dst -Force
+        continue
+      }
+
+      # Leer job.json si existe
+      $meta = @{ id = $name; company = $name; portal = "unknown" }
+      $jf = Join-Path $jobDir.FullName "job.json"
+      if (Test-Path $jf) {
+        try {
+          $parsed = Get-Content $jf -Raw -Encoding UTF8 | ConvertFrom-Json
+          $meta = ToHash $parsed
+        } catch { }
+      }
+
+      # Mover a running
+      $runDir = Join-Path $Running $name
+      if (Test-Path $runDir) { Remove-Item -LiteralPath $runDir -Recurse -Force }
+      Move-Item -LiteralPath $jobDir.FullName -Destination $runDir -Force
+      $meta.status = "running"
+      $meta.started_at = (Get-Date -Format "o")
+      $meta | ConvertTo-Json | Set-Content (Join-Path $runDir "job.json") -Encoding UTF8
+
+      Log "============================================================" "Cyan"
+      Log " PROCESANDO: $($meta.company)" "Cyan"
+      Log " Portal: $($meta.portal)" "Gray"
+      Log "============================================================" "Cyan"
+      Log " Chrome abriendose..." "Gray"
+
+      # Ejecutar CLI como proceso
+      $stepsPath = Join-Path $runDir "steps.json"
+      $logFile = Join-Path $runDir "cli_output.log"
+
+      Push-Location $CliDir
+      $psi = New-Object System.Diagnostics.ProcessStartInfo
+      $psi.WorkingDirectory = $CliDir
+      $psi.FileName = "npx.cmd"
+      $psi.Arguments = "--yes tsx src/cli.ts `"$stepsPath`""
+      $psi.UseShellExecute = $false
+      $psi.RedirectStandardError = $true
+      $psi.RedirectStandardOutput = $true
+      $psi.CreateNoWindow = $true
+      $proc = [System.Diagnostics.Process]::Start($psi)
+      Pop-Location
+
+      # Monitorear proceso y detectar CAPTCHA
+      $captchaNotified = $false
+      $captchaFlag = Join-Path $runDir "captcha_pending.flag"
+      $doneFlag = Join-Path $runDir "captcha_done.flag"
+      $stdoutBuilder = New-Object System.Text.StringBuilder
+      $stderrBuilder = New-Object System.Text.StringBuilder
+
+      while (-not $proc.HasExited) {
+        Start-Sleep -Milliseconds 500
+
+        # Leer salida disponible
+        $stdoutBuilder.Append($proc.StandardOutput.ReadToEnd()) | Out-Null
+        $stderrBuilder.Append($proc.StandardError.ReadToEnd()) | Out-Null
+
+        # Detectar CAPTCHA
+        if (-not $captchaNotified -and (Test-Path $captchaFlag)) {
+          $captchaNotified = $true
+          Write-Host ""
+          Write-Host "  +--------------------------------------------------+" -ForegroundColor Magenta
+          Write-Host "  �   CAPTCHA DETECTADO                            �" -ForegroundColor Magenta
+          Write-Host "  �                                                �" -ForegroundColor Magenta
+          Write-Host "  �  Chrome esta abierto con el CAPTCHA.           �" -ForegroundColor Yellow
+          Write-Host "  �  1. Ve a la ventana de Chrome                  �" -ForegroundColor Yellow
+          Write-Host "  �  2. Resuelve el CAPTCHA                       �" -ForegroundColor Yellow
+          Write-Host "  �  3. Vuelve aqui y pulsa ENTER                  �" -ForegroundColor Yellow
+          Write-Host "  �                                                �" -ForegroundColor Magenta
+          Write-Host "  +--------------------------------------------------+" -ForegroundColor Magenta
+          Write-Host ""
+          Write-Host "  Pulsa ENTER despues de resolver el CAPTCHA..." -ForegroundColor Yellow
+          Write-Host "  (Esto no bloquea - puedes tardar lo que necesites)" -ForegroundColor Gray
+
+          # Esperar ENTER sin bloquear - lectura simple de stdin
+          $inputReady = $false
+          while (-not $inputReady -and (-not $proc.HasExited)) {
+            if ($host.ui.RawUI.KeyAvailable) {
+              $key = $host.ui.RawUI.ReadKey("IncludeKeyDown,NoEcho")
+              if ($key.VirtualKeyCode -eq 13) { # ENTER
+                $inputReady = $true
+              }
+            }
+            Start-Sleep -Milliseconds 200
+          }
+
+          if ($inputReady) {
+            "done" | Out-File -FilePath $doneFlag -Encoding UTF8 -Force
+            Write-Host "  CAPTCHA resuelto, continuando..." -ForegroundColor Green
+          }
+        }
+      }
+
+      # Leer salida restante
+      $stdoutBuilder.Append($proc.StandardOutput.ReadToEnd()) | Out-Null
+      $stderrBuilder.Append($proc.StandardError.ReadToEnd()) | Out-Null
+      $combined = $stdoutBuilder.ToString() + "`n" + $stderrBuilder.ToString()
+      $combined | Out-File -FilePath $logFile -Encoding UTF8 -Force
+
+      $exitOk = ($proc.ExitCode -eq 0)
+
+      if ($exitOk) {
+        $meta.status = "done"
+        $meta.finished_at = (Get-Date -Format "o")
+        $meta | ConvertTo-Json | Set-Content (Join-Path $runDir "job.json") -Encoding UTF8
+
+        $dst = Join-Path $Done $name
+        if (Test-Path $dst) { $dst = Join-Path $Done "$name-$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
+        Move-Item -LiteralPath $runDir -Destination $dst -Force
+        Log ("COMPLETADO: " + $meta.company) "Green"
+      } else {
+        $meta.status = "failed"
+        $meta.error = "Exit code: $($proc.ExitCode)"
+        $meta.finished_at = (Get-Date -Format "o")
+        $meta | ConvertTo-Json | Set-Content (Join-Path $runDir "job.json") -Encoding UTF8
+        $stderrBuilder.ToString() | Out-File -FilePath (Join-Path $runDir "error.log") -Encoding UTF8 -Force
+
+        $dst = Join-Path $Failed $name
+        if (Test-Path $dst) { $dst = Join-Path $Failed "$name-$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
+        Move-Item -LiteralPath $runDir -Destination $dst -Force
+        Log ("FALLO: " + $meta.company + " (codigo: " + $proc.ExitCode + ")") "Red"
+        Log ("  Log: " + $dst + "\error.log") "Red"
+      }
+    }
+  } catch {
+    Log ("Error en daemon: " + $_ ) "Red"
+  }
+
+  # Esperar intervalo, comprobando si hay que salir
+  for ($i = 0; $i -lt $Interval; $i++) {
+    if ($host.ui.RawUI.KeyAvailable) {
+      $key = $host.ui.RawUI.ReadKey("IncludeKeyDown,NoEcho")
+      if ($key.Character -eq 'q' -or $key.Character -eq 'Q') {
+        Log "Daemon detenido por usuario." "Cyan"
+        return
+      }
+    }
+    Start-Sleep -Seconds 1
+  }
+}
+
+
+
+
+

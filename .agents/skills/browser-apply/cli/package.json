@@ -1,0 +1,20 @@
+{
+  "name": "browser-apply",
+  "version": "1.0.0",
+  "description": "Browser automation CLI for job applications. Uses Playwright to navigate portals, fill forms, upload CVs/cover letters, and submit applications.",
+  "type": "module",
+  "main": "src/cli.ts",
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "install-browser": "playwright install chromium",
+    "postinstall": "npx playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/bun": "latest",
+    "@types/node": "latest"
+  }
+}

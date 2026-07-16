@@ -1,0 +1,36 @@
+[
+  {
+    "_note": "=====================================================================",
+    "_note2": "Indeed - Portal internacional de empleo",
+    "_note3": "Flujo: oferta -> 'Solicitar en Indeed' / 'Apply on Indeed' -> formulario -> enviar",
+    "_note4": "",
+    "_note5": "Indeed puede redirigir a la web de la empresa o tener su propio formulario.",
+    "_note6": "Si redirige (External Apply), este template no sirve.",
+    "_note7": "====================================================================="
+  },
+  { "action": "navigate", "url": "https://es.indeed.com/ver-oferta?jk=REEMPLAZAR_CODIGO", "headless": false },
+  { "action": "wait", "ms": 4000 },
+  { "action": "screenshot", "path": "indeed_01.png" },
+  {
+    "_note": "Boton 'Solicitar' o 'Solicitar en Indeed'"
+  },
+  { "action": "click", "selector": "button:has-text('Solicitar')", "wait": 2000 },
+  { "action": "wait", "ms": 3000 },
+  { "action": "screenshot", "path": "indeed_02.png" },
+  {
+    "_note": "Rellenar formulario basico de Indeed"
+  },
+  { "action": "fill", "selector": "input[aria-label*='nombre']", "value": "Kai Angulo Gil" },
+  { "action": "fill", "selector": "input[aria-label*='email']", "value": "k.angulogil@gmail.com" },
+  { "action": "fill", "selector": "input[aria-label*='phone']", "value": "+34 617 43 84 56" },
+  { "action": "fill", "selector": "textarea[aria-label*='cover']", "value": "Estimado equipo,\n\nMe presento como candidato...\n\nAtentamente,\nKai Angulo Gil" },
+  {
+    "_note": "Subir CV"
+  },
+  { "action": "upload", "selector": "input[type='file']", "filepath": "../../../cv/main_EMPRESA.pdf" },
+  { "action": "click", "selector": "button[type='submit']:has-text('Enviar')" },
+  { "action": "wait", "ms": 8000 },
+  { "action": "screenshot", "path": "indeed_final.png" },
+  { "action": "extract" },
+  { "action": "close" }
+]

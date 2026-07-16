@@ -1,0 +1,28 @@
+[
+  {
+    "_note": "=====================================================================",
+    "_note2": "Tecnoempleo - Portal espanol especializado en IT/Tech",
+    "_note3": "Flujo: navegar oferta -> 'Inscribirse' -> formulario -> enviar",
+    "_note4": "",
+    "_note5": "Requiere cuenta. Logueate manualmente primero.",
+    "_note6": "====================================================================="
+  },
+  { "action": "navigate", "url": "https://www.tecnoempleo.com/oferta-trabajo/REEMPLAZAR_ID", "headless": false },
+  { "action": "wait", "ms": 5000 },
+  { "action": "screenshot", "path": "tecnoempleo_01.png" },
+  {
+    "_note": "Boton 'Inscribirse' / 'Enviar candidatura'"
+  },
+  { "action": "click", "selector": "button:has-text('Inscribirse')", "wait": 3000 },
+  { "action": "wait", "ms": 3000 },
+  { "action": "screenshot", "path": "tecnoempleo_02.png" },
+  {
+    "_note": "Tecnoempleo suele usar el CV de tu perfil, pero permite subir version personalizada"
+  },
+  { "action": "upload", "selector": "input[type='file']", "filepath": "../../../cv/main_EMPRESA.pdf" },
+  { "action": "click", "selector": "button:has-text('Enviar')" },
+  { "action": "wait", "ms": 5000 },
+  { "action": "screenshot", "path": "tecnoempleo_final.png" },
+  { "action": "extract" },
+  { "action": "close" }
+]

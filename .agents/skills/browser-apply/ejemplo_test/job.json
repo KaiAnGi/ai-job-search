@@ -1,0 +1,8 @@
+{
+  "id": "ejemplo_test",
+  "company": "Test",
+  "portal": "example",
+  "url": "https://example.com",
+  "status": "pending",
+  "created_by": "assistant"
+}

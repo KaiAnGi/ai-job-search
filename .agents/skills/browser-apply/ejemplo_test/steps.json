@@ -1,0 +1,7 @@
+[
+  { "action": "navigate", "url": "https://example.com", "headless": false },
+  { "action": "wait", "ms": 3000 },
+  { "action": "extract" },
+  { "action": "captcha", "path": "test_captcha.png" },
+  { "action": "close" }
+]

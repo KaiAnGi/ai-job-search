@@ -1,0 +1,43 @@
+[
+  {
+    "_note": "=====================================================================",
+    "_note2": "SmartRecruiters - usado por zooplus, Deliveroo, Glovo, etc.",
+    "_note3": "Pasos tipicos: navegar oferta -> click Apply -> rellenar formulario",
+    "_note4": "=> upload CV/cover letter -> submit",
+    "_note5": "",
+    "_note6": "ANTES DE USAR: abre la URL de la oferta en Chrome normal,",
+    "_note7": "inspecciona los selectores exactos y ajustalos aqui.",
+    "_note8": "====================================================================="
+  },
+  { "action": "navigate", "url": "REEMPLAZA_CON_URL_DEL_EMPLOYO", "headless": false },
+  { "action": "wait", "ms": 3000 },
+  { "action": "screenshot", "path": "smartrecruiters_01.png" },
+  {
+    "_note": "Boton 'Apply' / 'Solicitar' - suele ser un <a> o <button> con texto"
+  },
+  { "action": "click", "selector": "button:has-text('Apply')", "wait": 3000 },
+  { "action": "wait", "ms": 3000 },
+  { "action": "screenshot", "path": "smartrecruiters_02.png" },
+  {
+    "_note": "Campos tipicos del formulario SmartRecruiters"
+  },
+  { "action": "fill", "selector": "input[name='firstName']", "value": "Kai" },
+  { "action": "fill", "selector": "input[name='lastName']", "value": "Angulo Gil" },
+  { "action": "fill", "selector": "input[name='email']", "value": "k.angulogil@gmail.com" },
+  { "action": "fill", "selector": "input[name='phone']", "value": "+34 617 43 84 56" },
+  {
+    "_note": "Subir CV - ajusta el filepath a tu CV compilado"
+  },
+  { "action": "upload", "selector": "input[type='file']", "filepath": "../../../cv/main_EMPRESA.pdf" },
+  {
+    "_note": "A veces piden cover letter separada"
+  },
+  { "action": "click", "selector": "button:has-text('Submit')" },
+  { "action": "wait", "ms": 8000 },
+  { "action": "screenshot", "path": "smartrecruiters_final.png" },
+  {
+    "_note": "Resuelve CAPTCHA manualmente si aparece, luego el extract confirmara el exito"
+  },
+  { "action": "extract" },
+  { "action": "close" }
+]

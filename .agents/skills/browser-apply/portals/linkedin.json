@@ -1,0 +1,52 @@
+[
+  {
+    "_note": "=====================================================================",
+    "_note2": "LinkedIn - Easy Apply con formulario modal",
+    "_note3": "Flujo tipico: oferta -> boton 'Easy Apply' / 'Solicitar' -> modal",
+    "_note4": "=> siguiente -> siguiente -> submit",
+    "_note5": "",
+    "_note6": "IMPORTANTE: LinkedIn requiere login. Abrelo primero en modo visible",
+    "_note7": "y logueate manualmente. Si no tienes sesion, los pasos fallaran.",
+    "_note8": "====================================================================="
+  },
+  {
+    "_action_note": "PASO 1: Navegar a la oferta",
+    "_note": "VE A LA URL DE LA OFERTA PRIMERO para loguearte si es necesario"
+  },
+  { "action": "navigate", "url": "https://www.linkedin.com/jobs/view/REEMPLAZAR_ID/", "headless": false },
+  { "action": "wait", "ms": 4000 },
+  {
+    "_note": "PASO 2: Comprobar si hay sesion iniciada",
+    "_note2": "Si ves la pagina de login, logueate manualmente y vuelve a la URL"
+  },
+  { "action": "screenshot", "path": "linkedin_01.png" },
+  {
+    "_note": "PASO 3: Click 'Easy Apply' o 'Solicitar'"
+  },
+  { "action": "click", "selector": "button:has-text('Easy Apply')", "wait": 3000 },
+  { "action": "wait", "ms": 3000 },
+  { "action": "screenshot", "path": "linkedin_02.png" },
+  {
+    "_note": "PASO 4: Rellenar campos del modal (si aparecen)",
+    "_note2": "Los selectores varian segun la empresa. Ajustalos."
+  },
+  { "action": "fill", "selector": "input[id='single-line-text-form-component']", "value": "Kai" },
+  { "action": "fill", "selector": "input[id='email-form-component']", "value": "k.angulogil@gmail.com" },
+  { "action": "fill", "selector": "input[id='phone-number-form-component']", "value": "+34 617 43 84 56" },
+  {
+    "_note": "PASO 5: Subir CV - boton 'Upload CV'"
+  },
+  { "action": "upload", "selector": "input[type='file']", "filepath": "../../../cv/main_EMPRESA.pdf" },
+  {
+    "_note": "PASO 6: Navegar pasos del modal (Next -> Next -> Submit)"
+  },
+  { "action": "click", "selector": "button:has-text('Next')", "wait": 2000 },
+  { "action": "screenshot", "path": "linkedin_03.png" },
+  { "action": "click", "selector": "button:has-text('Next')", "wait": 2000 },
+  { "action": "screenshot", "path": "linkedin_04.png" },
+  { "action": "click", "selector": "button:has-text('Submit')" },
+  { "action": "wait", "ms": 5000 },
+  { "action": "screenshot", "path": "linkedin_final.png" },
+  { "action": "extract" },
+  { "action": "close" }
+]

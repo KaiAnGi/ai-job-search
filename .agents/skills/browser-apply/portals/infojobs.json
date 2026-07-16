@@ -1,0 +1,37 @@
+[
+  {
+    "_note": "=====================================================================",
+    "_note2": "InfoJobs - Portal espanol de empleo",
+    "_note3": "Flujo: navegar oferta -> 'Inscribirse' -> formulario -> enviar",
+    "_note4": "",
+    "_note5": "InfoJobs requiere cuenta. Logueate manualmente primero.",
+    "_note6": "====================================================================="
+  },
+  {
+    "_note": "PASO 1: Ir a la oferta. Si no tienes sesion, InfoJobs redirige al login."
+  },
+  { "action": "navigate", "url": "https://www.infojobs.net/oferta-trabajo/REEMPLAZAR_ID", "headless": false },
+  { "action": "wait", "ms": 5000 },
+  { "action": "screenshot", "path": "infojobs_01.png" },
+  {
+    "_note": "PASO 2: Boton 'Inscribirme' / 'Inscribirse'"
+  },
+  { "action": "click", "selector": "button:has-text('Inscribirme')", "wait": 3000 },
+  { "action": "wait", "ms": 3000 },
+  { "action": "screenshot", "path": "infojobs_02.png" },
+  {
+    "_note": "PASO 3: Posibles campos extra (InfoJobs a veces pide confirmacion)"
+  },
+  { "action": "click", "selector": "button:has-text('Inscribirme')", "wait": 3000 },
+  { "action": "wait", "ms": 3000 },
+  { "action": "screenshot", "path": "infojobs_03.png" },
+  {
+    "_note": "PASO 4: Subir CV si lo pide (InfoJobs usa tu CV de la cuenta por defecto)"
+  },
+  { "action": "upload", "selector": "input[type='file']", "filepath": "../../../cv/main_EMPRESA.pdf" },
+  { "action": "click", "selector": "button:has-text('Enviar')" },
+  { "action": "wait", "ms": 5000 },
+  { "action": "screenshot", "path": "infojobs_final.png" },
+  { "action": "extract" },
+  { "action": "close" }
+]

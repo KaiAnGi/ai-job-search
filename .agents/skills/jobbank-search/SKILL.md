@@ -19,7 +19,6 @@ description: >
   jobbank søgning, find stilling, data scientist job, software developer job,
   projektleder stilling, konsulent job, data analyse job.
 context: fork
-allowed-tools: Bash(bun run skills/jobbank-search/cli/src/cli.ts *)
 ---
 
 # Jobbank Search Skill

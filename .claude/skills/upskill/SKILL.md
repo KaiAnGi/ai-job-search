@@ -4,7 +4,6 @@ description: >
   Compares tracked job postings against the candidate profile to identify skill gaps and generate
   a prioritized learning plan with study resources. Triggers on: /upskill, upskill, skill gaps,
   what should I learn, learning plan
-allowed-tools: Read, Write, Glob, Grep, WebFetch, WebSearch
 ---
 
 # Upskill
@@ -13,21 +12,21 @@ allowed-tools: Read, Write, Glob, Grep, WebFetch, WebSearch
 
 ## Overview
 
-`/upskill` analyses jobs you have tracked and your current profile to identify skill gaps, then produces a heatmap of those gaps and a learning plan with concrete, web-searched study resources and a recommended study order.
+This workflow analyses jobs you have tracked and your current profile to identify skill gaps, then produces a heatmap of those gaps and a learning plan with concrete, web-searched study resources and a recommended study order.
 
 ## Invocation
 
-- **`/upskill`** — aggregate mode: analyses all jobs in `job_search_tracker.csv`
-- **`/upskill <URL>`** — targeted mode: analyses a single job posting fetched from the URL
+- **No argument** — aggregate mode: analyses all jobs in `job_search_tracker.csv`
+- **A URL** — targeted mode: analyses a single job posting fetched from the URL
 
 ---
 
 ## Step 1: Detect Mode
 
-Check whether the user provided a URL argument:
+Check whether the user provided a URL:
 
-- If the invocation was `/upskill` with no argument → **aggregate mode**
-- If the invocation was `/upskill <URL>` → **targeted mode**, store the URL for Step 2
+- If no URL was given → **aggregate mode**
+- If a URL was given → **targeted mode**, store the URL for Step 2
 
 In targeted mode, derive a slug from the job title and company for the report filename (e.g. `guardsix-senior-ai-engineer`). You will fetch the posting in Step 2.
 
